@@ -1,0 +1,259 @@
+{
+  "name": "PulseSync - Notificaciones",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "pulsesync-notificacion",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "c1a17e3e-cdfb-4ff8-b607-de082f2b73dc",
+      "name": "Webhook - Recibe notificacion",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -416,
+        176
+      ],
+      "webhookId": "pulsesync-notificacion-hook"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-token",
+              "leftValue": "={{ $json.headers['x-webhook-token'] }}",
+              "rightValue": "REEMPLAZAR_POR_TU_TOKEN",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "654d3495-d037-4154-b82a-91a03e9fae11",
+      "name": "Validar token",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -112,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { \"error\": \"Token invalido\" } }}",
+        "options": {
+          "responseCode": 401
+        }
+      },
+      "id": "2d5b6271-0e4e-4c39-8573-b388e89746c4",
+      "name": "Rechazar (401)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        144,
+        416
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// PulseSync manda una notificacion por cada turno. Aca la convertimos en un mensaje.\n// $json.body es el cuerpo del POST que envio el backend Spring Boot.\nconst data = $json.body;\nconst tipo = data.tipo;\n\nlet asunto = '';\nlet cuerpo = '';\n\n// Segun el tipo de notificacion armamos el asunto y el texto.\nswitch (tipo) {\n  case 'CONFIRMACION_TURNO':\n    asunto = 'Tu turno fue confirmado';\n    cuerpo = `Hola ${data.paciente.nombre}, tu turno con ${data.medico.nombre} quedo confirmado para el ${data.fechaHora}.`;\n    break;\n  case 'CANCELACION':\n    asunto = 'Tu turno fue cancelado';\n    cuerpo = `Hola ${data.paciente.nombre}, tu turno del ${data.fechaHora} fue cancelado.`;\n    break;\n  case 'RECORDATORIO_72HS':\n    asunto = 'Recordatorio: tu turno es en 72 horas';\n    cuerpo = `Hola ${data.paciente.nombre}, te recordamos tu turno con ${data.medico.nombre} el ${data.fechaHora}.`;\n    break;\n  case 'RECORDATORIO_DIA':\n    asunto = 'Recordatorio: tu turno es manana';\n    cuerpo = `Hola ${data.paciente.nombre}, te recordamos que manana tenes turno con ${data.medico.nombre} (${data.fechaHora}).`;\n    break;\n  case 'RESULTADO_DISPONIBLE':\n    asunto = 'Tus resultados ya estan disponibles';\n    cuerpo = `Hola ${data.paciente.nombre}, los resultados de tu estudio ya estan disponibles en PulseSync.`;\n    break;\n  case 'COMPROBANTE_PAGO':\n    asunto = 'Comprobante de tu pago';\n    cuerpo = `Hola ${data.paciente.nombre}, recibimos tu pago de $${data.pago.monto} (${data.pago.metodo}) para el turno del ${data.fechaHora}. Muchas gracias.`;\n    break;\n  default:\n    asunto = 'Notificacion de PulseSync';\n    cuerpo = 'Tenes una nueva notificacion.';\n}\n\n// Lo que devolvemos aca queda disponible como $json en los proximos nodos.\nreturn {\n  notificacionId: data.notificacionId,\n  tipo,\n  email: data.paciente.email,\n  pacienteNombre: data.paciente.nombre,\n  medicoNombre: data.medico.nombre,\n  fechaHora: data.fechaHora,\n  asunto,\n  cuerpo,\n};"
+      },
+      "id": "d8ca03e5-d819-41e3-92c0-2d333f07c264",
+      "name": "Construir mensaje",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        144,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "turnos@pulsesync.com",
+        "toEmail": "={{ $json.email }}",
+        "subject": "={{ $json.asunto }}",
+        "emailFormat": "text",
+        "text": "={{ $json.cuerpo }}",
+        "options": {}
+      },
+      "id": "909f3ca9-25cc-4d92-b295-552ddba5eaf6",
+      "name": "Enviar Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        464,
+        96
+      ],
+      "webhookId": "b375a30c-0c9b-4709-ab03-0c79112043fb"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { \"notificacionId\": $json.notificacionId, \"estado\": \"ENVIADO\" } }}",
+        "options": {}
+      },
+      "id": "8cf780d3-41b9-403c-a227-4b52d73e2b3e",
+      "name": "Responder a PulseSync",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        768,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-confirmacion",
+              "leftValue": "={{ $json.tipo }}",
+              "rightValue": "CONFIRMACION_TURNO",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "58efec8f-5d65-4694-bbcf-b80c01e5114e",
+      "name": "Es confirmacion?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        464,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "primary",
+          "mode": "list",
+          "cachedResultName": "primary"
+        },
+        "start": "={{ DateTime.fromFormat($json.fechaHora, 'yyyy-MM-dd HH:mm').toFormat(\"yyyy-MM-dd'T'HH:mm:ss\") }}",
+        "end": "={{ DateTime.fromFormat($json.fechaHora, 'yyyy-MM-dd HH:mm').plus({ minutes: 30 }).toFormat(\"yyyy-MM-dd'T'HH:mm:ss\") }}",
+        "additionalFields": {
+          "description": "={{ $json.cuerpo }}",
+          "summary": "=Turno: {{ $json.pacienteNombre }} con {{ $json.medicoNombre }}"
+        }
+      },
+      "id": "9bb13c09-0d76-45be-9304-4e693b88a3f9",
+      "name": "Crear evento Calendar",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        768,
+        336
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook - Recibe notificacion": {
+      "main": [
+        [
+          {
+            "node": "Validar token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar token": {
+      "main": [
+        [
+          {
+            "node": "Construir mensaje",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Rechazar (401)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Construir mensaje": {
+      "main": [
+        [
+          {
+            "node": "Enviar Email",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Es confirmacion?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar Email": {
+      "main": [
+        [
+          {
+            "node": "Responder a PulseSync",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Es confirmacion?": {
+      "main": [
+        [
+          {
+            "node": "Crear evento Calendar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "e30966cc-d580-4a0c-9259-2a86bf827efa",
+  "meta": {
+    "instanceId": "a2e2bfac78d02ca988e8d65f093f290c7b5ae37eb2badc4f5a6c579420a774d5"
+  },
+  "nodeGroups": [],
+  "id": "SRJR6VpPisqrQjqW",
+  "tags": []
+}

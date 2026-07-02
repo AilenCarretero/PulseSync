@@ -1,0 +1,79 @@
+# ============================================================================
+#  .gitignore — Frontend PulseSync (Vite + React + Tailwind)
+# ============================================================================
+#  Preparado de antemano para cuando se inicialice el proyecto Vite.
+# ============================================================================
+
+# -------------------- Variables de entorno y secretos --------------------
+# Vite usa import.meta.env.VITE_*; los archivos .env locales NUNCA se versionan.
+.env
+.env.*
+*.env
+!.env.example
+!.env.sample
+
+# Claves / certificados
+*.pem
+*.key
+
+# -------------------- Dependencias y caches --------------------
+node_modules/
+.pnp.*
+.npm/
+.yarn/
+.yarn-integrity
+
+# -------------------- Build de Vite --------------------
+dist/
+dist-ssr/
+build/
+.vite/
+.parcel-cache/
+.cache/
+
+# -------------------- TypeScript build artifacts --------------------
+*.tsbuildinfo
+# Artefactos generados a partir de vite.config.ts (no versionar):
+vite.config.js
+vite.config.d.ts
+
+# -------------------- Otros frameworks (por si migran) --------------------
+.next/
+.nuxt/
+.svelte-kit/
+
+# -------------------- Tests y cobertura --------------------
+coverage/
+.nyc_output/
+
+# -------------------- Logs --------------------
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# -------------------- IDEs / editores --------------------
+.idea/
+*.iml
+.vscode/
+*.code-workspace
+
+# -------------------- Sistema operativo --------------------
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# -------------------- Backups / temporales --------------------
+*.bak
+*.tmp
+*.swp
+*~
+
+# -------------------- Misc --------------------
+.history/
+.tmp/
+tmp/

@@ -1,0 +1,80 @@
+HELP.md
+target/
+.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### VS Code ###
+.vscode/
+
+### Variables de entorno y secretos ###
+.env
+.env.*
+*.env
+!.env.example
+!.env.sample
+# Claves y certificados
+*.pem
+*.key
+*.keystore
+*.jks
+*.p12
+*.pfx
+
+### Archivos subidos (PDF de estudios) ###
+storage/
+uploads/
+
+### Logs ###
+*.log
+logs/
+log/
+
+### JVM crash dumps ###
+hs_err_pid*.log
+replay_pid*.log
+
+### Cobertura de tests (JaCoCo) ###
+*.exec
+jacoco.exec
+
+### Dumps / backups de la base de datos ###
+*.dump
+*.sql.bak
+*.db
+*.sqlite
+*.sqlite3
+
+### OS y editores (defensa en profundidad) ###
+.DS_Store
+Thumbs.db
+*~
+*.swp
+*.swo
+*.bak
+*.tmp

@@ -1,0 +1,84 @@
+# ============================================================================
+#  PulseSync — stack completo para probar con un solo comando.
+#
+#    docker compose up --build
+#
+#  Servicios:
+#   - db        → PostgreSQL (con volumen para que los datos persistan)
+#   - backend   → API Spring Boot (migra el esquema con Flyway y siembra datos)
+#   - frontend  → portal web (build de Vite servido por nginx)
+#   - n8n       → orquestador de notificaciones/tareas (opcional de configurar)
+#
+#  Una vez arriba, abrir el portal en:  http://localhost:3000
+#  API:                                  http://localhost:8080
+#  n8n:                                  http://localhost:5678
+#
+#  Los valores sensibles tienen defaults de desarrollo; para sobreescribirlos,
+#  creá un archivo `.env` en esta misma carpeta (ver variables ${...} abajo).
+# ============================================================================
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: pulsesync
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432" # expuesto por si querés conectarte con DBeaver
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d pulsesync"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  backend:
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: pulsesync
+      DB_USERNAME: postgres
+      DB_PASSWORD: ${DB_PASSWORD:-postgres}
+      JWT_SECRET: ${JWT_SECRET:-clave-de-desarrollo-pulsesync-cambiala-min-32-chars}
+      # --- n8n (opcional): dejar enabled=false hasta configurar los workflows ---
+      N8N_ENABLED: ${N8N_ENABLED:-false}
+      N8N_WEBHOOK_URL: ${N8N_WEBHOOK_URL:-http://n8n:5678/webhook/pulsesync-notificacion}
+      N8N_WEBHOOK_SECRET: ${N8N_WEBHOOK_SECRET:-}
+      # --- Mercado Pago (opcional): sin token, la pasarela queda inactiva ---
+      MP_ACCESS_TOKEN: ${MP_ACCESS_TOKEN:-}
+      MP_NOTIFICATION_URL: ${MP_NOTIFICATION_URL:-}
+      MP_BACK_URL_BASE: ${MP_BACK_URL_BASE:-http://localhost:3000}
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        # El navegador llama al backend en localhost:8080 (puerto publicado).
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8080/api/v1}
+    depends_on:
+      - backend
+    ports:
+      - "3000:80"
+
+  n8n:
+    image: n8nio/n8n:latest
+    environment:
+      GENERIC_TIMEZONE: America/Argentina/Buenos_Aires
+      TZ: America/Argentina/Buenos_Aires
+      N8N_SECURE_COOKIE: "false"
+    volumes:
+      - n8ndata:/home/node/.n8n
+    ports:
+      - "5678:5678"
+
+volumes:
+  pgdata:
+  n8ndata:

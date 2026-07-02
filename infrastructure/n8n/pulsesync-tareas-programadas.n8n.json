@@ -1,0 +1,169 @@
+{
+  "name": "PulseSync - Tareas programadas",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## PulseSync - Tareas programadas\n\nTres mini-flujos independientes. Cada uno tiene un **Schedule Trigger** (se dispara por hora, no por un POST) que llama a un endpoint del backend.\n\nAca n8n pone el **CUANDO**; el backend ejecuta la tarea y mantiene la trazabilidad.\n\n**Antes de activar:** en cada nodo HTTP reemplaza `REEMPLAZAR_POR_TU_TOKEN` por tu secret, y ajusta la URL del backend si no es 127.0.0.1.",
+        "height": 320,
+        "width": 420,
+        "color": 4
+      },
+      "id": "note-intro",
+      "name": "Nota - Intro",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-480, 80]
+    },
+    {
+      "parameters": {
+        "content": "### Recordatorio (un dia antes)\nCada dia a las 09:00 le manda un email al paciente recordandole los turnos del dia siguiente.",
+        "height": 160,
+        "width": 300,
+        "color": 5
+      },
+      "id": "note-recordatorio",
+      "name": "Nota - Recordatorio",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-20, -120]
+    },
+    {
+      "parameters": {
+        "content": "### Liberar no confirmados\nCada dia a las 07:00 cancela los turnos de los proximos 2 dias que siguen sin confirmar, liberando el cupo.",
+        "height": 160,
+        "width": 300,
+        "color": 1
+      },
+      "id": "note-liberar",
+      "name": "Nota - Liberar",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-20, 160]
+    },
+    {
+      "parameters": {
+        "content": "### Marcar ausentes (no-show)\nTodas las noches a las 22:00 marca como AUSENTE los turnos vencidos no atendidos (PENDIENTE o CONFIRMADO).",
+        "height": 160,
+        "width": 300,
+        "color": 6
+      },
+      "id": "note-ausentes",
+      "name": "Nota - Ausentes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-20, 440]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {"field": "days", "triggerAtHour": 9, "triggerAtMinute": 0}
+          ]
+        }
+      },
+      "id": "node-sched-recordatorio",
+      "name": "Cada dia 09:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [340, -40]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8080/api/v1/automatizaciones/recordatorios",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {"name": "X-Webhook-Token", "value": "REEMPLAZAR_POR_TU_TOKEN"}
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-http-recordatorio",
+      "name": "POST recordatorios",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [620, -40]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {"field": "days", "triggerAtHour": 7, "triggerAtMinute": 0}
+          ]
+        }
+      },
+      "id": "node-sched-liberar",
+      "name": "Cada dia 07:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [340, 240]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8080/api/v1/automatizaciones/liberar-no-confirmados",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {"name": "X-Webhook-Token", "value": "REEMPLAZAR_POR_TU_TOKEN"}
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-http-liberar",
+      "name": "POST liberar-no-confirmados",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [620, 240]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {"field": "days", "triggerAtHour": 22, "triggerAtMinute": 0}
+          ]
+        }
+      },
+      "id": "node-sched-ausentes",
+      "name": "Cada dia 22:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [340, 520]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8080/api/v1/automatizaciones/marcar-ausentes",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {"name": "X-Webhook-Token", "value": "REEMPLAZAR_POR_TU_TOKEN"}
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-http-ausentes",
+      "name": "POST marcar-ausentes",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [620, 520]
+    }
+  ],
+  "connections": {
+    "Cada dia 09:00": {
+      "main": [[{"node": "POST recordatorios", "type": "main", "index": 0}]]
+    },
+    "Cada dia 07:00": {
+      "main": [[{"node": "POST liberar-no-confirmados", "type": "main", "index": 0}]]
+    },
+    "Cada dia 22:00": {
+      "main": [[{"node": "POST marcar-ausentes", "type": "main", "index": 0}]]
+    }
+  },
+  "active": false,
+  "settings": {"executionOrder": "v1"},
+  "pinData": {},
+  "meta": {"templateCredsSetupCompleted": false},
+  "tags": []
+}

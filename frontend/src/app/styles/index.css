@@ -1,0 +1,835 @@
+/* ============================================================
+   PulseSync · Sistema de diseño (Tailwind)
+   ------------------------------------------------------------
+   Las variables CSS definen los tokens de color/forma; tailwind.config.ts
+   los expone como `bg-primary`, `text-text-muted`, `rounded-sm`, etc.
+   Los componentes del sistema (.btn, .card, .input, ...) están escritos
+   con @apply dentro de @layer components, así el markup existente sigue
+   funcionando sin tocar nada y a la vez es 100% Tailwind por dentro.
+   ============================================================ */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   Tokens de diseño (consumidos por tailwind.config.ts)
+   ============================================================ */
+:root {
+  --primary: #1e5b94;
+  --primary-dark: #154872;
+  --primary-darker: #103a5c;
+  --primary-light: #e8f1f9;
+  --primary-100: #d3e4f3;
+  --accent: #2f80c7;
+  --navy: #163a5a;
+
+  --bg: #eef2f7;
+  --surface: #ffffff;
+  --surface-2: #f6f9fc;
+  --border: #e1e8f0;
+  --border-strong: #cdd9e5;
+
+  --text: #1f2d3d;
+  --text-muted: #607086;
+  --text-faint: #93a1b3;
+
+  --success: #2e7d57;
+  --success-bg: #e3f3eb;
+  --warning: #9a6b2e;
+  --warning-bg: #f7eeda;
+  --danger: #c0392b;
+  --danger-bg: #fbe6e3;
+  --info: #1e5b94;
+  --info-bg: #e1ecf7;
+  --muted-bg: #e7ebf1;
+  --muted-fg: #687588;
+
+  --radius: 14px;
+  --radius-sm: 9px;
+  --radius-lg: 20px;
+  --shadow-sm: 0 1px 2px rgba(16, 42, 67, 0.06);
+  --shadow: 0 6px 22px rgba(16, 42, 67, 0.08);
+  --shadow-lg: 0 18px 50px rgba(16, 42, 67, 0.18);
+
+  --sidebar-w: 256px;
+}
+
+/* ============================================================
+   Reset y base global
+   ============================================================ */
+@layer base {
+  html,
+  body,
+  #root {
+    @apply h-full;
+  }
+
+  body {
+    @apply m-0 bg-bg text-text antialiased font-sans;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply m-0 font-bold text-text;
+  }
+
+  p {
+    @apply m-0;
+  }
+
+  a {
+    @apply text-primary no-underline;
+  }
+
+  button {
+    font-family: inherit;
+  }
+}
+
+/* ============================================================
+   Componentes del sistema de diseño
+   ============================================================ */
+@layer components {
+  /* ---------------- Botones ---------------- */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-sm
+           border border-transparent px-[18px] py-[10px] text-sm font-semibold
+           no-underline transition-[background,border-color,opacity,transform]
+           duration-150 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-55;
+  }
+  .btn-primary {
+    @apply bg-primary text-white;
+  }
+  .btn-primary:hover:not(:disabled) {
+    @apply bg-primary-dark;
+  }
+  .btn-secondary {
+    @apply bg-primary-light text-primary-dark;
+  }
+  .btn-secondary:hover:not(:disabled) {
+    @apply bg-primary-100;
+  }
+  .btn-ghost {
+    @apply bg-transparent text-text-muted border-border-strong;
+  }
+  .btn-ghost:hover:not(:disabled) {
+    @apply bg-surface-2 text-text;
+  }
+  .btn-danger {
+    @apply bg-danger text-white;
+  }
+  .btn-danger:hover:not(:disabled) {
+    background-color: #a23023;
+  }
+  .btn-danger-ghost {
+    @apply bg-transparent text-danger;
+    border-color: #eccac6;
+  }
+  .btn-danger-ghost:hover:not(:disabled) {
+    @apply bg-danger-bg;
+  }
+  .btn-sm {
+    @apply px-3 py-1.5 text-[13px];
+  }
+  .btn-block {
+    @apply w-full;
+  }
+  .btn-icon {
+    @apply inline-flex cursor-pointer rounded-lg border border-transparent
+           bg-transparent p-[7px] leading-none text-text-muted;
+  }
+  .btn-icon:hover {
+    @apply bg-surface-2 text-primary;
+  }
+
+  /* ---------------- Badges ---------------- */
+  .badge {
+    @apply inline-flex items-center gap-[5px] rounded-full px-2.5 py-[3px]
+           text-[11.5px] font-bold uppercase tracking-wide;
+  }
+  .badge-success {
+    @apply bg-success-bg text-success;
+  }
+  .badge-warning {
+    @apply bg-warning-bg text-warning;
+  }
+  .badge-danger {
+    @apply bg-danger-bg text-danger;
+  }
+  .badge-info {
+    @apply bg-info-bg text-info;
+  }
+  .badge-muted {
+    @apply bg-muted-bg text-muted-fg;
+  }
+
+  /* ---------------- Cards ---------------- */
+  .card {
+    @apply rounded border border-border-soft bg-surface shadow-sm;
+  }
+  .card-pad {
+    @apply p-[22px];
+  }
+  .card-header {
+    @apply mb-4 flex flex-wrap items-center justify-between gap-3;
+  }
+  .card-title {
+    @apply flex items-center gap-[9px] text-[17px];
+  }
+
+  /* ---------------- Layout / Sidebar ---------------- */
+  .app-shell {
+    @apply flex min-h-screen;
+  }
+
+  .sidebar {
+    @apply sticky top-0 flex h-screen flex-shrink-0 flex-col
+           border-r border-border-soft bg-surface px-4 py-[22px];
+    width: var(--sidebar-w);
+  }
+  .sidebar-brand {
+    @apply px-2.5 pb-[22px] pt-1;
+  }
+  .sidebar-brand h1 {
+    @apply text-[19px] text-primary;
+    letter-spacing: -0.01em;
+  }
+  .sidebar-brand span {
+    @apply text-[12.5px] text-text-muted;
+  }
+  .sidebar-nav {
+    @apply flex flex-1 flex-col gap-1;
+  }
+  .nav-link {
+    @apply flex w-full cursor-pointer items-center gap-3 rounded-[10px]
+           border-none bg-transparent px-3.5 py-[11px] text-left text-[14.5px]
+           font-semibold text-text-muted;
+  }
+  .nav-link:hover {
+    @apply bg-surface-2 text-text;
+  }
+  .nav-link.active {
+    @apply bg-primary-light text-primary-dark;
+  }
+  .nav-link svg {
+    @apply flex-shrink-0;
+  }
+
+  .sidebar-user {
+    @apply mt-2.5 flex items-center gap-[11px] border-t border-border-soft
+           px-2.5 pb-1 pt-3;
+  }
+  .sidebar-user .avatar {
+    @apply h-[38px] w-[38px];
+  }
+  .sidebar-user-info {
+    @apply min-w-0;
+  }
+  .sidebar-user-info strong {
+    @apply block overflow-hidden text-ellipsis whitespace-nowrap text-sm;
+  }
+  .sidebar-user-info span {
+    @apply text-xs text-text-muted;
+  }
+
+  .main {
+    @apply flex min-w-0 flex-1 flex-col;
+  }
+  .topbar {
+    @apply sticky top-0 z-20 flex h-16 items-center justify-between gap-4
+           border-b border-border-soft bg-surface px-7;
+  }
+  .topbar-search {
+    @apply flex max-w-[440px] flex-1 items-center gap-[9px] rounded-full
+           border border-border-soft bg-surface-2 px-4 py-2 text-text-faint;
+  }
+  .topbar-search input {
+    @apply w-full border-none bg-transparent text-sm text-text outline-none;
+  }
+  .topbar-actions {
+    @apply flex items-center gap-3.5 text-text-muted;
+  }
+  .content {
+    @apply mx-auto w-full max-w-[1340px] p-7;
+  }
+  .page-head {
+    @apply mb-6;
+  }
+  .page-head h2 {
+    @apply text-[25px] text-primary;
+  }
+  .page-head p {
+    @apply mt-1 text-text-muted;
+  }
+
+  /* ---------------- Avatar ---------------- */
+  .avatar {
+    @apply inline-flex h-11 w-11 flex-shrink-0 items-center justify-center
+           rounded-full bg-primary-light text-[15px] font-bold text-primary-dark;
+  }
+  .avatar-lg {
+    @apply h-[60px] w-[60px] text-xl;
+  }
+
+  /* ---------------- Grid helpers ---------------- */
+  .grid-metrics {
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  }
+  .grid-2 {
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  }
+  .grid-3 {
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  }
+  .stack {
+    @apply flex flex-col gap-[18px];
+  }
+  .row {
+    @apply flex flex-wrap items-center gap-3;
+  }
+  .row-between {
+    @apply flex flex-wrap items-center justify-between gap-3;
+  }
+  .spacer {
+    @apply flex-1;
+  }
+
+  /* `grid` ya existe en Tailwind como `display: grid`; sumamos el gap
+     por defecto del sistema para mantener el comportamiento previo. */
+  .grid {
+    @apply gap-[18px];
+  }
+
+  /* ---------------- Metric cards ---------------- */
+  .metric {
+    @apply px-5 py-[18px];
+  }
+  .metric-label {
+    @apply text-xs font-bold uppercase tracking-wider text-text-muted;
+  }
+  .metric-value {
+    @apply mt-1.5 text-[32px] font-extrabold leading-none text-text;
+  }
+  .metric-value small {
+    @apply ml-1 text-sm font-bold text-text-muted;
+  }
+  .metric-trend {
+    @apply ml-2 text-[13px] font-bold;
+  }
+  .metric-trend.up {
+    @apply text-success;
+  }
+  .metric-trend.down {
+    @apply text-danger;
+  }
+  .metric-sub {
+    @apply mt-2 text-[12.5px] text-text-muted;
+  }
+  .metric-bar {
+    @apply mt-3.5 h-1.5 overflow-hidden rounded bg-border-soft;
+  }
+  .metric-bar > span {
+    @apply block h-full rounded bg-primary;
+  }
+
+  .highlight-card {
+    background: linear-gradient(150deg, var(--primary) 0%, var(--primary-darker) 100%);
+    @apply border-none text-white;
+  }
+  .highlight-card .metric-label {
+    color: rgba(255, 255, 255, 0.8);
+  }
+  .highlight-card .metric-value {
+    @apply text-white;
+  }
+  .highlight-card .metric-sub {
+    color: rgba(255, 255, 255, 0.85);
+  }
+
+  /* ---------------- Tables ---------------- */
+  .table-wrap {
+    @apply overflow-x-auto;
+  }
+  table.table {
+    @apply w-full border-collapse text-sm;
+  }
+  .table thead th {
+    @apply whitespace-nowrap border-b border-border-soft bg-surface-2 px-3.5 py-3
+           text-left text-xs font-bold uppercase tracking-wide text-text-muted;
+  }
+  .table tbody td {
+    @apply border-b border-border-soft p-3.5 align-middle;
+  }
+  .table tbody tr:last-child td {
+    @apply border-b-0;
+  }
+  .table tbody tr:hover {
+    @apply bg-surface-2;
+  }
+  .table .td-strong {
+    @apply font-semibold;
+  }
+  .table-actions {
+    @apply flex justify-end gap-1;
+  }
+
+  /* ---------------- Forms ---------------- */
+  .field {
+    @apply mb-4 flex flex-col gap-1.5;
+  }
+  .field label {
+    @apply text-[13px] font-semibold text-text;
+  }
+  .field .hint {
+    @apply text-xs text-text-faint;
+  }
+  .field-error-text {
+    @apply text-[12.5px] text-danger;
+  }
+  .input,
+  .select,
+  .textarea {
+    @apply w-full rounded-sm border border-border-strong bg-surface px-3 py-2.5
+           text-sm text-text outline-none transition-[border-color,box-shadow]
+           duration-150 placeholder:text-text-faint;
+    font-family: inherit;
+  }
+  .input:focus,
+  .select:focus,
+  .textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(47, 128, 199, 0.15);
+  }
+  .input.error,
+  .select.error,
+  .textarea.error {
+    @apply border-danger;
+  }
+  .textarea {
+    @apply min-h-[90px] resize-y;
+  }
+  .form-grid {
+    @apply grid grid-cols-1 gap-x-4 sm:grid-cols-2;
+  }
+  .form-grid .full {
+    grid-column: 1 / -1;
+  }
+
+  /* ---------------- Modal ---------------- */
+  .modal-overlay {
+    @apply fixed inset-0 z-[100] flex items-start justify-center overflow-y-auto
+           px-4 py-12;
+    background: rgba(16, 42, 67, 0.45);
+  }
+  .modal {
+    @apply w-full max-w-[560px] rounded-lg bg-surface shadow-lg animate-pop;
+  }
+  .modal-lg {
+    @apply max-w-[760px];
+  }
+  .modal-header {
+    @apply flex items-center justify-between border-b border-border-soft
+           px-6 py-5;
+  }
+  .modal-header h3 {
+    @apply text-lg;
+  }
+  .modal-body {
+    @apply px-6 py-[22px];
+  }
+  .modal-footer {
+    @apply flex justify-end gap-2.5 border-t border-border-soft px-6 py-4;
+  }
+
+  /* ---------------- Toast ---------------- */
+  .toast-stack {
+    @apply fixed right-5 top-5 z-[200] flex max-w-[360px] flex-col gap-2.5;
+  }
+  .toast {
+    @apply flex items-start gap-2.5 rounded-sm border border-border-soft
+           border-l-4 border-l-primary bg-surface px-4 py-3 text-sm shadow
+           animate-slidein;
+  }
+  .toast.success {
+    @apply border-l-success;
+  }
+  .toast.error {
+    @apply border-l-danger;
+  }
+  .toast.info {
+    @apply border-l-info;
+  }
+  .toast-title {
+    @apply font-bold;
+  }
+  .toast-msg {
+    @apply text-[13px] text-text-muted;
+  }
+
+  /* ---------------- Misc ---------------- */
+  .empty-state {
+    @apply px-5 py-11 text-center text-text-muted;
+  }
+  .empty-state svg {
+    @apply mb-3 text-border-strong;
+  }
+  .empty-state p {
+    @apply text-[14.5px];
+  }
+  .loading {
+    @apply flex items-center justify-center gap-2.5 p-10 text-text-muted;
+  }
+  .spinner {
+    @apply h-[22px] w-[22px] rounded-full bg-primary-100 animate-spin;
+    border: 3px solid var(--primary-100);
+    border-top-color: var(--primary);
+  }
+
+  .pill-tabs {
+    @apply inline-flex gap-1 rounded-full border border-border-soft
+           bg-surface-2 p-1;
+  }
+  .pill-tab {
+    @apply cursor-pointer rounded-full border-none bg-transparent px-[18px]
+           py-[7px] text-sm font-semibold text-text-muted;
+  }
+  .pill-tab.active {
+    @apply bg-surface text-primary-dark shadow-sm;
+  }
+
+  .tag-list {
+    @apply flex flex-wrap gap-2;
+  }
+  .tag {
+    @apply rounded-lg bg-muted-bg px-3 py-[5px] text-[12.5px] font-semibold
+           text-muted-fg;
+  }
+  .tag.red {
+    @apply bg-danger-bg text-danger;
+  }
+  .tag.blue {
+    @apply bg-info-bg text-info;
+  }
+  .tag.amber {
+    @apply bg-warning-bg text-warning;
+  }
+
+  .divider {
+    @apply my-4 h-px border-none bg-border-soft;
+  }
+
+  .info-row {
+    @apply flex justify-between gap-4 py-2.5 text-sm;
+    border-bottom: 1px dashed var(--border);
+  }
+  .info-row:last-child {
+    @apply border-b-0;
+  }
+  .info-row .k {
+    @apply text-text-muted;
+  }
+  .info-row .v {
+    @apply text-right font-semibold;
+  }
+
+  .stat-tile {
+    @apply rounded-sm border border-border-soft bg-surface-2 px-4 py-3.5;
+  }
+  .stat-tile .label {
+    @apply text-[11.5px] font-bold uppercase tracking-wide text-text-muted;
+  }
+  .stat-tile .value {
+    @apply mt-1 text-xl font-extrabold text-primary-dark;
+  }
+  .stat-tile .value small {
+    @apply text-xs font-semibold text-text-muted;
+  }
+
+  /* ---------------- Appointment cards ---------------- */
+  .appt-card {
+    @apply flex flex-col gap-3 rounded border border-border-soft bg-surface p-[18px];
+  }
+  .appt-card .appt-when {
+    @apply text-base font-bold text-primary-dark;
+  }
+  .appt-card .appt-doc {
+    @apply flex items-center gap-2.5 border-t border-border-soft pt-3;
+  }
+  .appt-card .appt-doc-name {
+    @apply text-sm font-semibold;
+  }
+  .appt-card .appt-doc-spec {
+    @apply text-[12.5px] text-text-muted;
+  }
+
+  /* ---------------- Agenda (doctor) ---------------- */
+  .agenda-list {
+    @apply flex flex-col gap-2.5;
+  }
+  .agenda-item {
+    @apply flex cursor-pointer items-center gap-3.5 rounded-sm border
+           border-border-soft bg-surface px-4 py-3.5
+           transition-[border-color,box-shadow] duration-150;
+  }
+  .agenda-item:hover {
+    @apply border-primary-100 shadow-sm;
+  }
+  .agenda-item.selected {
+    @apply border-primary bg-primary-light;
+  }
+  .agenda-time {
+    @apply min-w-[58px] font-bold tabular-nums text-primary-dark;
+  }
+  .agenda-main {
+    @apply min-w-0 flex-1;
+  }
+  .agenda-main strong {
+    @apply block;
+  }
+  .agenda-main span {
+    @apply text-[13px] text-text-muted;
+  }
+
+  /* ---------------- Login / Auth ---------------- */
+  .login-page {
+    @apply flex min-h-screen items-center justify-center p-6;
+    background:
+      radial-gradient(1200px 500px at 80% -10%, #dceaf6 0%, transparent 60%),
+      radial-gradient(900px 500px at 0% 110%, #e3eef8 0%, transparent 55%),
+      var(--bg);
+  }
+  .login-card {
+    @apply grid w-full max-w-[940px] grid-cols-1 overflow-hidden rounded-lg
+           bg-surface shadow-lg md:grid-cols-2;
+  }
+  .login-aside {
+    @apply relative hidden min-h-[520px] flex-col justify-end px-10 py-12 text-white md:flex;
+    background: linear-gradient(160deg, var(--primary) 0%, var(--primary-darker) 100%);
+  }
+  .login-aside::before {
+    content: "";
+    @apply absolute inset-0;
+    background: radial-gradient(circle at 70% 20%, rgba(255, 255, 255, 0.12) 0%, transparent 40%);
+  }
+  .login-aside .brand-mark {
+    @apply absolute left-10 top-11 flex items-center gap-3 text-[19px] font-bold;
+  }
+  .login-aside .brand-mark .mark {
+    @apply flex h-10 w-10 items-center justify-center rounded-[11px];
+    background: rgba(255, 255, 255, 0.16);
+  }
+  .login-aside h2 {
+    @apply relative mb-3 text-[22px] text-white;
+  }
+  .login-aside p {
+    @apply relative text-[15px];
+    color: rgba(255, 255, 255, 0.85);
+  }
+  .login-form {
+    @apply flex flex-col justify-center px-11 py-12;
+  }
+  .login-form h3 {
+    @apply mb-1 text-[22px];
+  }
+  .login-form .sub {
+    @apply mb-[26px] text-text-muted;
+  }
+  .login-demo {
+    @apply mt-[22px] rounded-sm border border-dashed border-border-strong
+           bg-surface-2 px-4 py-3.5 text-[13px];
+  }
+  .login-demo strong {
+    @apply text-primary-dark;
+  }
+  .login-demo .creds {
+    @apply mt-2 grid gap-[5px] text-text-muted;
+  }
+  .login-demo button.linklike {
+    @apply cursor-pointer border-none bg-transparent p-0 text-[13px]
+           font-semibold text-primary;
+  }
+  .input-group {
+    @apply relative flex items-center;
+  }
+  .input-group .icon-left {
+    @apply pointer-events-none absolute left-3 text-text-faint;
+  }
+  .input-group .input {
+    @apply pl-[38px];
+  }
+  .input-group .toggle-eye {
+    @apply absolute right-2.5 cursor-pointer border-none bg-transparent p-1
+           text-text-faint;
+  }
+
+  .alert {
+    @apply mb-4 flex items-start gap-[9px] rounded-sm px-3.5 py-[11px] text-[13.5px];
+  }
+  .alert-error {
+    @apply border bg-danger-bg text-danger;
+    border-color: #eccac6;
+  }
+  .alert-info {
+    @apply border border-primary-100 bg-info-bg text-info;
+  }
+
+  .center-screen {
+    @apply flex min-h-screen items-center justify-center;
+  }
+
+  /* ---------------- Calendario (admin) ---------------- */
+  .cal-toolbar {
+    @apply mb-4 flex flex-wrap items-center gap-3;
+  }
+  .cal-nav {
+    @apply inline-flex items-center gap-1;
+  }
+  .cal-nav-btn {
+    @apply inline-flex h-9 w-9 cursor-pointer items-center justify-center
+           rounded-sm border border-border-strong bg-surface text-text-muted;
+  }
+  .cal-nav-btn:hover {
+    @apply bg-surface-2 text-primary;
+  }
+  .cal-title {
+    @apply min-w-[180px] text-[17px] font-bold capitalize text-primary-dark;
+  }
+
+  /* Grilla mensual */
+  .cal-grid {
+    @apply grid grid-cols-7 overflow-hidden rounded-sm border border-border-soft;
+  }
+  .cal-dow {
+    @apply border-b border-border-soft bg-surface-2 py-2 text-center text-[11.5px]
+           font-bold uppercase tracking-wide text-text-muted;
+  }
+  .cal-cell {
+    @apply flex min-h-[104px] flex-col gap-1 border-b border-r border-border-soft
+           bg-surface p-1.5;
+  }
+  .cal-cell:nth-child(7n) {
+    @apply border-r-0;
+  }
+  .cal-cell-out {
+    @apply bg-surface-2;
+  }
+  .cal-daynum {
+    @apply mb-0.5 inline-flex h-6 w-6 cursor-pointer items-center justify-center
+           self-start rounded-full text-[12.5px] font-semibold text-text-muted;
+  }
+  .cal-daynum:hover {
+    @apply bg-primary-light text-primary-dark;
+  }
+  .cal-cell-out .cal-daynum {
+    @apply text-text-faint;
+  }
+  .cal-today .cal-daynum {
+    @apply bg-primary text-white;
+  }
+
+  /* Evento (chip) */
+  .cal-event {
+    @apply flex w-full cursor-pointer items-center gap-1.5 truncate rounded-[6px]
+           border-l-[3px] bg-surface-2 px-1.5 py-1 text-left text-[12px]
+           leading-tight text-text transition-colors duration-100;
+  }
+  .cal-event:hover {
+    @apply bg-primary-light;
+  }
+  .cal-event-time {
+    @apply shrink-0 font-bold tabular-nums text-text-muted;
+  }
+  .cal-event-label {
+    @apply truncate;
+  }
+  .cal-event-cancel .cal-event-label {
+    @apply text-text-faint line-through;
+  }
+  .cal-more {
+    @apply cursor-pointer border-none bg-transparent px-1.5 text-left text-[11.5px]
+           font-semibold text-primary;
+  }
+
+  /* Vista semanal */
+  .cal-week {
+    @apply grid grid-cols-7 gap-2;
+  }
+  .cal-week-col {
+    @apply flex min-h-[220px] flex-col gap-1.5 rounded-sm border border-border-soft
+           bg-surface p-2;
+  }
+  .cal-week-head {
+    @apply mb-1 flex items-baseline justify-between border-b border-border-soft pb-1.5;
+  }
+  .cal-week-dow {
+    @apply text-[11px] font-bold uppercase tracking-wide text-text-muted;
+  }
+  .cal-week-num {
+    @apply inline-flex h-6 w-6 items-center justify-center rounded-full text-[13px]
+           font-bold text-text;
+  }
+  .cal-today .cal-week-num {
+    @apply bg-primary text-white;
+  }
+
+  /* Vista diaria */
+  .cal-day-list {
+    @apply flex flex-col gap-2;
+  }
+  .cal-day-item {
+    @apply flex cursor-pointer items-center gap-3.5 rounded-sm border border-l-4
+           border-border-soft bg-surface px-4 py-3
+           transition-[border-color,box-shadow] duration-150;
+  }
+  .cal-day-item:hover {
+    @apply shadow-sm;
+  }
+  .cal-day-time {
+    @apply min-w-[54px] font-bold tabular-nums text-primary-dark;
+  }
+
+  /* Leyenda de médicos */
+  .cal-legend {
+    @apply flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border-soft
+           pt-3.5 text-[12.5px] text-text-muted;
+  }
+  .cal-legend-item {
+    @apply inline-flex items-center gap-1.5;
+  }
+  .cal-dot {
+    @apply inline-block h-2.5 w-2.5 shrink-0 rounded-full;
+  }
+
+  /* ---------------- Helpers de tipografía heredados ---------------- */
+  .text-muted {
+    @apply text-text-muted;
+  }
+  .text-faint {
+    @apply text-text-faint;
+  }
+  .mono {
+    @apply tabular-nums;
+  }
+}
+
+/* ============================================================
+   Responsive overrides (mobile)
+   ============================================================ */
+@media (max-width: 720px) {
+  .sidebar {
+    @apply fixed z-50 -translate-x-full transition-transform duration-200;
+  }
+  .sidebar.open {
+    @apply translate-x-0;
+  }
+  .content {
+    @apply p-[18px];
+  }
+  .topbar {
+    @apply px-4;
+  }
+}
